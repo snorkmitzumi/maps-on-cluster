@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "robertn_waze_cluster",
+      "kind": "app",
+      "path": "apps/robertn_waze_cluster",
+      "build": "unit",
+      "title": "Maps on cluster (route test)",
+      "uninstallable": true,
+      "mguHmi": ["ID7"]
+    }
+  ]
+}
