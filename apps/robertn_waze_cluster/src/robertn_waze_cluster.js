@@ -76,7 +76,8 @@ const { qrPng } = require('./qr.js');
 const { ProfileSync, sessionReader } = require('./profile_sync.js');
 const { RouteGate } = require('./route_gate.js');
 
-const logger = logging.getSDKLogger();
+/* car-test only: the lines also in maps-on-cluster.log (file_log.js) */
+const logger = require('./file_log.js').fileLog(logging.getSDKLogger());
 
 const STATE_NAME = 'ST_OnlineApps_WazeCluster';
 const STATUS_NAME = 'wocStatus';
@@ -163,6 +164,8 @@ class WazeClusterApp extends OnlineApp {
         this._route = new RouteGate({ someipBuilders, log: logger });
         this._control.setGate(this._route);
         this._route.on('change', () => this._render());
+        logger.alive(() => `page ${this._visible ? 'shown' : 'hidden'}; route box ${this._route.routeOnly() ? 'ticked' : 'unticked'}, ` +
+            `route ${this._route.route()}, holds ${this._route.holds()}, held ${this._route._held}, page render ${!!this._route._sendRender}`);
         this._control.on('refused', () => this._profiles.load());
         this._control.patch.on('connect', () => this._profiles.load());
 
@@ -174,6 +177,7 @@ class WazeClusterApp extends OnlineApp {
         this.on('error', (err) => logger.warn(`OnlineApp error: ${err && err.message}`));
         this.on('entryPointExecute', (uuid) => this._onEntryPointExecute(uuid));
         this.on('changeVisibility', (data) => {
+            logger.info(`changeVisibility ${JSON.stringify(data)}`);
             if (data && data.visible === false) {
                 this._setVisible(false);
             }
@@ -181,7 +185,7 @@ class WazeClusterApp extends OnlineApp {
     }
 
     _appInitialized() {
-        logger.info(`robertn_waze_cluster ${this.getAppId()} v${this._packageJson.version} starting`);
+        logger.info(`robertn_waze_cluster ${this.getAppId()} v${this._packageJson.version} starting (start reason ${this.startReason}, rhmi ${!!this.rhmiApplication})`);
         this._profiles.start();
         this._route.start();
         if (!this.rhmiApplication) {
@@ -495,6 +499,7 @@ class WazeClusterApp extends OnlineApp {
         const reports = visible ?
             [this.registerActive(), this.registerHmiVisible()] :
             [this.unregisterHmiVisible()];
+        logger.info(`app status: ${visible ? 'ACTIVE, HMI visible' : 'HMI not visible (stays ACTIVE)'}`);
         reports.forEach((report) => Promise.resolve(report).catch((err) =>
             logger.warn(`app status report failed: ${err && err.message}`)));
     }

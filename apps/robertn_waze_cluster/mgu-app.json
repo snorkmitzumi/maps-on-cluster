@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "robertn_waze_cluster",
-  "version": "0.6.19",
+  "version": "0.6.20",
   "tree": "package",
   "modules": [
     "src/robertn_waze_cluster.js",
@@ -12,7 +12,8 @@
     "src/qr.js",
     "src/qrcodegen.js",
     "src/profile_sync.js",
-    "src/route_gate.js"
+    "src/route_gate.js",
+    "src/file_log.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",

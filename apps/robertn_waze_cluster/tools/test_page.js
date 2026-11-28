@@ -54,6 +54,7 @@
  * from HMIContext: a change writes the rows of both pages again in its
  * words, English for a word it lacks, and English again after.
  */
+process.env.WOC_NO_FILE_LOG = '1';   /* car-test's file_log.js: no files from the tests */
 const assert = require('assert');
 const EventEmitter = require('events');
 const fs = require('fs');
