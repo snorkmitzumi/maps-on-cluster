@@ -185,19 +185,23 @@ class WazeClusterApp extends OnlineApp {
         this._profiles.start();
         this._route.start();
         if (!this.rhmiApplication) {
+            /* the head unit's own start (autostart): ACTIVE before initialized(),
+             * so the manager keeps it running for the route checkbox */
             logger.info('no RhmiApplication for this start reason; initializing without a screen');
-            return this.initialized();
+            return Promise.resolve(this.registerActive())
+                .catch((err) => logger.warn(`app status report failed: ${err && err.message}`))
+                .then(() => this.initialized());
         }
         const foregroundStart = this._startedForeground();
         return this._setupRhmi()
             .then(() => this._setupLanguage())
             .then(() => this._registerEntryPoints())
             .then(() => {
-                // A foreground start declares itself ACTIVE before initialized()
-                // reports the first app status, so the manager keeps it running.
-                if (foregroundStart) {
-                    this.registerActive();
-                }
+                // Every start declares itself ACTIVE before initialized() reports
+                // the first app status, so the manager keeps it running: in the
+                // foreground for the page, in the background (autostart) for
+                // the Only during a route checkbox.
+                this.registerActive();
                 return this.initialized();
             })
             .then(() => {
@@ -485,9 +489,12 @@ class WazeClusterApp extends OnlineApp {
         if (!this._initialized || !this._appStatusService) {
             return;
         }
+        /* hidden, the app stays ACTIVE: the Only during a route checkbox
+         * works with the page closed, and an autostart app the manager
+         * stopped would only be started again */
         const reports = visible ?
             [this.registerActive(), this.registerHmiVisible()] :
-            [this.unregisterHmiVisible(), this.registerInactive()];
+            [this.unregisterHmiVisible()];
         reports.forEach((report) => Promise.resolve(report).catch((err) =>
             logger.warn(`app status report failed: ${err && err.message}`)));
     }
