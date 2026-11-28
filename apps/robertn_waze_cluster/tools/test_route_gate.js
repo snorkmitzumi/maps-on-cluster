@@ -245,6 +245,26 @@ test('with the page open: through its connection; Show on as chosen, "Waiting fo
     g.stop();
 });
 
+test('the page opened, then closed: a route afterwards still reaches the render (through its own connection)', async (render, patch) => {
+    tick(true);
+    const b = builders();
+    const g = gate(b);
+    const c = new WazeClusterControl({ renderPath: RSOCK, patchPath: PSOCK, pendingPath: PENDING, retryMs: 100 });
+    c.setGate(g);
+    c.setWriteTarget(() => ({}));
+    g.start();
+    await until('held back', () => render.cluster === 0);
+    c.open();
+    await until('connected', () => c.connectedRender() && c.connectedPatch());
+    c.close();                                /* the page hidden */
+    await sleep(50);
+    b.fields.carplay.set(true);
+    await until('shown for the route with the page closed', () => render.cluster === 1);
+    b.fields.carplay.set(false);
+    await until('held back after the end hold', () => render.cluster === 0);
+    g.stop();
+});
+
 async function main() {
     let failed = 0;
     for (const t of tests) {

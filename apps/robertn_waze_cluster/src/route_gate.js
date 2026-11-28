@@ -53,7 +53,9 @@ const SOURCES = [
 ];
 const POLL_MS = 5000;
 const READ_MS = 3000;
-const END_HOLD_MS = 10000;
+/* CarPlay says no route for a few seconds now and then during one (2-20 s
+ * on the car): the map stays through such a gap */
+const END_HOLD_MS = 30000;
 const CHECK_MS = 30000;
 const SETUP_RETRY_MS = 10000;
 const SETUP_RETRY_MAX_MS = 300000;

@@ -61,7 +61,7 @@ The app is in the head unit's display language.
   change is immediate. **Off** shows BMW's own content on both.
 - **Only during a route:** ticked, the map shows only while your phone
   guides a route, in any navigation app (Waze, Apple Maps, Google Maps), and
-  for 10 s after the route ends, so a re-route doesn't take it away. The rest
+  for 30 s after the route ends, so a re-route doesn't take it away. The rest
   of the time the cluster and the HUD show BMW's own content, and the page
   says `Cluster map: Waiting for a route`. Show on still says where the map
   goes. Unticked (the default), the map shows whenever the phone sends it.
